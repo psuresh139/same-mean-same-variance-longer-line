@@ -1,14 +1,14 @@
-# Same burstiness, different wait
+# Same Mean, Same Variance, Longer Line
 
-**What trade-clustering statistics do, and do not, tell you about the line behind them**
+**Queues under Cox and Hawkes arrivals, with a test on real trades**
 
 ## In brief
 
 Anything that processes market events one at a time, such as a gateway, a risk check, a matching step or a data handler, builds a line when events arrive faster than it can work. Trades cluster, so lines form far more often than the average rate suggests.
 
-We asked how much of that line can be predicted from the usual description of clustering, using a week of public Bitcoin and Ether trades and a little queueing theory.
+We asked how much of that line can be predicted from how the mean and variance of trade counts behave, using a week of public Bitcoin and Ether trades and a little queueing theory.
 
-- **Averages say almost nothing.** Ignoring bursts gives about 2% of the real wait.
+- **The mean says almost nothing.** Evenly random arrivals at the same average rate give about 2% of the real wait.
 - **One number is not enough.** Matching clustering at one timescale gives about a third.
 - **The whole curve gets close, not all the way.** Matching how variability grows from 10 milliseconds to 6 minutes gives about 80% in a typical hour.
 - **Slow swings matter, fast ones hardly do.** The order of trades within a second changes almost nothing.
@@ -49,7 +49,7 @@ So there are two open-looking questions: *which story is true*, and *does it mat
 
 | Model wait as a share of the real wait (median hour) | 50% load | 70% load | 90% load |
 |---|---:|---:|---:|
-| No bursts (Poisson) | 2% | 2% | 2% |
+| Evenly random (Poisson) | 2% | 2% | 2% |
 | Hawkes, one timescale | 50% | 35% | 31% |
 | Switching rate, one timescale | 49% | 36% | 33% |
 | Switching rates, nine timescales | 74% | 82% | 90% |
@@ -82,7 +82,7 @@ Counting every record separately doubles the arrival rate and lengthens the wait
 
 1. **Do not size from average utilisation.** At "70% busy", about one minute in eight is over capacity in a typical hour.
 2. **Look at variability at the timescale of your backlog**, seconds to minutes here, not at the microstructure timescale.
-3. **Treat a single branching ratio or burstiness score as a description, not a capacity input.**
+3. **Treat a single branching ratio or clustering score as a description, not a capacity input.**
 4. **Replay recorded arrivals when the answer matters.** It needs no model of the clustering, and at these loads timestamps good to one second came close.
 5. **Do not read causation into a fit.** Part IV shows why.
 

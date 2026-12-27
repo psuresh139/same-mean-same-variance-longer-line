@@ -1,22 +1,40 @@
-# Same burstiness, different wait
+# Same Mean, Same Variance, Longer Line
 
-**What trade-clustering statistics do, and do not, tell you about the line behind them**
+**Queues under Cox and Hawkes arrivals, with a test on real trades**
 
-Trades arrive in bursts. Desks, exchanges and risk teams often boil that down to a statistic: how variable the count is, or a Hawkes "branching ratio" read as the share of trading that triggers itself. This study asks a practical question about those numbers: **if you know them, do you know how long work will wait?**
+**Knowing how the variance of trade counts grows, at every window length, gets you about 80% of the way to knowing how long work will wait. Knowing it at one timescale gets you about a third.**
 
-![One hour of Bitcoin trades against the same number of evenly scattered arrivals](figures/one_hour.png)
+![One hour of Bitcoin trades against the same number of evenly random arrivals, with the simulated wait for each](figures/one_hour.png)
 
-*One typical hour of BTCUSDT trades sent through a simulated server sized to be 70% busy on average. The server and its speed are invented; the trade times are real.*
+*One typical hour of BTCUSDT trades sent through a simulated server sized to be 70% busy on average. The trade times are real; the server, its speed and therefore the waits in seconds are invented.*
+
+Trades arrive in clumps. Desks, exchanges and risk teams often summarise that with the variance of the count, or with a Hawkes "branching ratio" read as the share of trading that triggers itself. The question here is practical: **if you know those numbers, do you know how long work will wait?**
 
 ## The short answers
 
 | Question | Answer from this study |
 |---|---|
-| Is average load enough to size a system? | No. With no bursts in the model you see about **2%** of the real wait. In a typical hour, about 8 minutes out of 60 arrive faster than a "70% busy" server can work. |
-| Is one clustering number enough? | No. A model matched at a single timescale shows about **36%** of the real wait. |
-| Is the full variance-against-window curve enough? | Mostly. About **80%** in the typical hour, with wide scatter from hour to hour. |
+| Is the average rate enough to size a system? | No. Evenly random arrivals give about **2%** of the real wait. In a typical hour, about 8 minutes out of 60 arrive faster than a "70% busy" server can work. |
+| Is the variance at one timescale enough? | No. About **36%** of the real wait. |
+| Is the variance at every window length enough? | Mostly. About **80%** in the typical hour, with wide scatter from hour to hour. |
 | Where does the waiting come from? | From swings lasting seconds to minutes. Shuffling trades within each second changes the wait by about **1%**. |
-| Does a fitted Hawkes model show that trading feeds on itself? | Not from timestamps alone. The standard exponential version is mathematically identical to one driven by a hidden outside rate. |
+
+## Does a fitted Hawkes model show that trading feeds on itself?
+
+Not from timestamps alone. The standard exponential Hawkes process has exactly the same probability law as a process driven by a hidden outside rate, according to a recent preprint that our numerical check agrees with. A branching ratio describes the pattern; it does not show what caused it.
+
+## Who this is for
+
+- **You run a gateway, risk check or data handler.** Average utilisation will mislead you. Look at variability over seconds to minutes, or replay recorded arrivals.
+- **You use Hawkes models.** A kernel fitted at millisecond scale says little about a backlog that builds over seconds, and its fit is not evidence of causation.
+- **You like queueing theory.** Two processes with identical mean and variance at every window length have provably different mean waits. See Part IV of the paper.
+
+## Four terms
+
+- **Poisson process:** arrivals scattered evenly at random at a fixed average rate.
+- **Cox process:** a Poisson process whose rate is itself random, moved by something outside.
+- **Hawkes process:** each arrival raises the chance of further arrivals for a while.
+- **Variance curve:** how much the count in a window varies, plotted against the window's length.
 
 **Read the paper: [paper.md](paper.md).** It starts in market terms and then gives the mathematics.
 

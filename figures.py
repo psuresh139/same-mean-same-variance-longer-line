@@ -17,7 +17,7 @@ plt.rcParams.update({"font.size": 10.5, "text.color": INK, "axes.labelcolor": SO
 
 t = json.load(open(f"{runs}/theory.json")); T = t["T"]
 fig, (a, b, c) = plt.subplots(1, 3, figsize=(11.5, 3.5), constrained_layout=True)
-a.plot(T, t["variance"], color=INK, lw=2); a.set_title("Burstiness: identical"); a.set_ylabel("variance of the count"); a.set_xlabel("window length")
+a.plot(T, t["variance"], color=INK, lw=2); a.set_title("Mean and variance: identical"); a.set_ylabel("variance of the count"); a.set_xlabel("window length")
 b.plot(T, np.array(t["quiet_A"]) * 100, "-o", color=BLUE, lw=2, label="A: switching rate")
 b.plot(T, np.array(t["quiet_B"]) * 100, "--o", color=ORANGE, lw=2, label="B: self-exciting")
 b.set_title("Silences: different"); b.set_ylabel("chance of no arrival (%)"); b.set_xlabel("window length"); b.legend()
@@ -30,7 +30,7 @@ fig.savefig(f"{out}/two_processes.png", dpi=160)
 rows = list(csv.DictReader(open(f"{runs}/distinct70.csv")))
 col = lambda k: np.array([float(r[k]) for r in rows])
 real = col("real")
-models = [("Poisson (no bursts)", "poisson"), ("Hawkes, one timescale", "hawkes"), ("Switching rate, one timescale", "switching"),
+models = [("Poisson (evenly random)", "poisson"), ("Hawkes, one timescale", "hawkes"), ("Switching rate, one timescale", "switching"),
           ("Switching rates, nine timescales", "switching_many"), ("Log-normal rate, nine timescales", "lognormal_many")]
 keeps = [0.01, 0.1, 1, 10, 60, 300]
 fig, (a, b) = plt.subplots(1, 2, figsize=(11.5, 3.9), constrained_layout=True, gridspec_kw={"width_ratios": [1.25, 1]})
@@ -40,7 +40,7 @@ for i, (label, k) in enumerate(models):
     a.text(q[1], i - 0.22, f"{q[1]:.0f}%", ha="center", va="bottom", fontsize=9.5)
 a.set_yticks(range(len(models)), [m[0] for m in models]); a.invert_yaxis(); a.set_ylim(len(models) - 0.5, -0.7)
 a.axvline(100, color=SOFT, lw=1, ls="--"); a.set_xlim(0, 115); a.set_xlabel("model wait as % of the real wait (median hour, quartiles)")
-a.set_title("Match the burstiness: how much of the wait appears?")
+a.set_title("Match the variance curve: how much of the wait appears?")
 q = np.array([np.percentile(col(f"keep_{w:g}s") / real, [25, 50, 75]) for w in keeps]) * 100
 b.fill_between(keeps, q[:, 0], q[:, 2], color=BLUE, alpha=0.15, lw=0); b.plot(keeps, q[:, 1], "-o", color=BLUE, lw=2)
 b.set_xscale("log"); b.set_xticks(keeps, ["10 ms", "0.1 s", "1 s", "10 s", "1 min", "5 min"]); b.minorticks_off()
@@ -48,7 +48,7 @@ b.axhline(100, color=SOFT, lw=1, ls="--"); b.set_ylim(0, 115); b.set_ylabel("% o
 b.set_xlabel("counts kept per window; order inside scrambled"); b.set_title("Which timescales create the wait?")
 fig.savefig(f"{out}/real_trades.png", dpi=160)
 
-if len(sys.argv) > 3:                                   # one typical hour: the line that bursts build
+if len(sys.argv) > 3:                                   # one typical hour and the line it builds
     import realdata
     btc = [r for r in rows if r["symbol"] == "BTCUSDT"]
     waits = np.array([float(r["real"]) for r in btc])
@@ -67,11 +67,11 @@ if len(sys.argv) > 3:                                   # one typical hour: the 
 
     edges = np.arange(0, 3601, 10); minutes = (edges[:-1] + 5) / 60
     fig, (a, b) = plt.subplots(2, 1, figsize=(11.5, 5.6), sharex=True, constrained_layout=True)
-    for t, label, colour in ((times, "real trades", BLUE), (even, "same number, no bursts", ORANGE)):
+    for t, label, colour in ((times, "real trades", BLUE), (even, "same number, evenly random", ORANGE)):
         a.plot(minutes, np.histogram(t, edges)[0] / 10, color=colour, lw=1.4, label=label)
         b.plot(t / 60, delay(t), color=colour, lw=1.4, label=label)
     a.axhline(n / 3600 / 0.7, color=INK, lw=1, ls="--"); a.text(60, n / 3600 / 0.7, " capacity", va="center", fontsize=9.5)
     a.set_ylabel("arrivals per second"); a.legend(loc="upper left", ncol=2)
-    a.set_title(f"One ordinary hour of Bitcoin trades ({day}, {hour:02d}:00 UTC): same total, very different line", loc="left")
-    b.set_ylabel("seconds waiting in line"); b.set_xlabel("minute of the hour"); b.set_xlim(0, 60); b.set_ylim(0)
+    a.set_title(f"One ordinary hour of Bitcoin trades ({day}, {hour:02d}:00 UTC): same total, much longer line (simulated server)", loc="left")
+    b.set_ylabel("simulated wait (seconds)"); b.set_xlabel("minute of the hour"); b.set_xlim(0, 60); b.set_ylim(0)
     fig.savefig(f"{out}/one_hour.png", dpi=160)

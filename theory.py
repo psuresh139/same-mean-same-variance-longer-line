@@ -1,4 +1,4 @@
-"""Two arrival processes with the same burstiness statistics and different queues.
+"""Two arrival processes with the same mean and count variance, and different queues.
 
     python3 theory.py OUT_DIR        (numpy, scipy, numba; about a minute)
 

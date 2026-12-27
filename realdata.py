@@ -1,4 +1,4 @@
-"""Does the burstiness of real trades predict the queue they create?
+"""Do the mean and variance of real trade counts predict the queue they create?
 
 For every hour of public Binance trade records: measure the count variance at many window lengths
 (the second-order structure), build processes that match it, and send each through the same queue.
