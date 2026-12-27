@@ -26,7 +26,7 @@ This is a small study on two crypto pairs over one week. It claims no new theore
 
 ## Reproduce
 
-Python 3.10+, CPU only.
+CPU only. Tested with Python 3.13 and NumPy 1.26 and 2.5.
 
 ```sh
 pip install -r requirements.txt

@@ -13,6 +13,8 @@ from numba import njit
 from scipy.integrate import quad, solve_ivp
 from scipy.linalg import expm
 
+trapezoid = getattr(np, "trapezoid", None) or np.trapz       # renamed in NumPy 2
+
 M, MU, K, BETA = 0.7, 0.35, 0.5, 1.0                 # mean rate; Hawkes background, jump, decay
 HIGH, DECAY = 1.45, BETA - K                          # A: high rate and relaxation rate
 UP = DECAY * M / HIGH; DOWN = DECAY - UP
@@ -43,7 +45,7 @@ def cluster(T, s, h=0.002, U=40.0):
         for _ in range(30):
             Ej = E * dec + 0.5 * h * K * ((1 - H[j - 1]) * dec + (1 - x)); x = np.exp(-Ej - base)
         E, H[j] = Ej, x
-    return np.exp(-MU * (np.trapz(1 - g, dx=h) + np.trapz(1 - H, dx=h)))
+    return np.exp(-MU * (trapezoid(1 - g, dx=h) + trapezoid(1 - H, dx=h)))
 
 
 def two_state(T, s):
